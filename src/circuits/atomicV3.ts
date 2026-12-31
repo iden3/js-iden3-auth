@@ -61,7 +61,7 @@ export class AtomicQueryV3PubSignalsVerifier
       timestamp: this.pubSignals.timestamp,
       merklized: this.pubSignals.merklized,
       claimPathKey: this.pubSignals.claimPathKey,
-      valueArraySize: CONSTANTS.CIRCUITS_ARRAY_VALUE_SIZE,
+      valueArraySize: this.pubSignals.valueArraySize,
       isRevocationChecked: this.pubSignals.isRevocationChecked,
       operatorOutput: this.pubSignals.operatorOutput
     };
@@ -124,6 +124,11 @@ export class AtomicQueryV3PubSignalsVerifier
     } else {
       try {
         await validateOperators(queryMetadata, outs);
+        if (outs.valueArraySize !== queryMetadata.values.length) {
+          throw new Error(
+            `value array size that was used is not equal to requested in query, expected ${queryMetadata.values.length}, got ${outs.valueArraySize}`
+          );
+        }
       } catch (e) {
         throw new Error(`failed to validate operators: ${(e as Error).message}`);
       }
